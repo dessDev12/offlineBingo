@@ -10,7 +10,7 @@ class GameService {
     required int numberOfPlayers,
     required int cutAmountPercent,
     required int cartela,
-    String gameId = "12",
+    String gameId = "01",
   }) async {
     final prefs = await SharedPreferences.getInstance();
     final userId = prefs.getString('userId');

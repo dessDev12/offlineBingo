@@ -26,7 +26,8 @@ class AuthProvider extends ChangeNotifier {
       await prefs.setString('userId', result['id'] ?? '');
       await prefs.setString('houseId', result['houseId'] ?? '');
       // await prefs.setInt('package', (result['package'] ?? 0).toInt());
-      // await prefs.setInt('package', result['package'] ?? 0);
+      await prefs.setInt('package', result['package'] ?? 0);
+      
 
       notifyListeners();
       return null; // success
@@ -93,6 +94,8 @@ class AuthProvider extends ChangeNotifier {
     final prefs = await SharedPreferences.getInstance();
     _userToken = prefs.getString('token');
     _userEmail = prefs.getString('username');
+    await prefs.setString('user',_userEmail ??"");
+
 
     print("Auto login user: $_userEmail, token: $_userToken");
     print(

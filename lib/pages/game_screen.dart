@@ -7,6 +7,8 @@ import 'package:offlinebingo/pages/SelectedNumbersPage.dart';
 import 'package:offlinebingo/providers/game_provider.dart';
 import 'package:offlinebingo/widgets/_patternShowPage.dart';
 import 'package:offlinebingo/widgets/_widgetBingoGrid.dart' show BingoGrid;
+import 'package:offlinebingo/widgets/_widgetWinnerBox.dart';
+import 'package:offlinebingo/widgets/_widget_Game_playtopcontrols.dart';
 import 'package:offlinebingo/widgets/pattern_grid.dart';
 import 'package:provider/provider.dart';
 
@@ -45,7 +47,7 @@ class _BingoHomePageState extends State<BingoHomePage> {
           selectedNumbers: widget.selectedNumbers,
           cards: cards,
           generatedNumbers: generatedNumbers,
-          openCardNumber: openCardNumber,
+          // openCardNumber: openCardNumber,
         ),
       ),
     );
@@ -169,7 +171,67 @@ class _BingoHomePageState extends State<BingoHomePage> {
             padding: const EdgeInsets.all(1.0),
             child: Column(
               children: [
-                _buildTopControls(context),
+                TopControlsBar(
+                  isPaused: isPaused,
+                  isMuted: isMuted,
+                  isLoading: _isLoading,
+                  controller: _cardNumberController,
+                  togglePauseResume: togglePauseResume,
+                  toggleMute: () {
+                    setState(() {
+                      isMuted = !isMuted;
+                    });
+                    _audioPlayer.setVolume(isMuted ? 0.0 : 1.0);
+                  },
+                  onPlayGame: () async {
+                    setState(() => _isLoading = true);
+                    final gameProvider = Provider.of<GameProvider>(
+                      context,
+                      listen: false,
+                    );
+                    bool result = false;
+                    try {
+                      result = await gameProvider.createGame(
+                        stakeAmount: widget.amount,
+                        numberOfPlayers: widget.selectedNumbers.length,
+                        cutAmountPercent: widget.cutAmountPercent,
+                        cartela: widget.selectedNumbers.length,
+                      );
+                    } catch (e) {
+                      print("Error creating game: $e");
+                    }
+                    setState(() => _isLoading = false);
+
+                    showDialog(
+                      barrierColor: const Color(0xFF1E1E2E),
+                      context: context,
+                      builder: (context) => AlertDialog(
+                        backgroundColor: Colors.grey[900],
+                        title: Text(
+                          result ? "✅ Success" : "❌ Failed",
+                          style: const TextStyle(color: Colors.white),
+                        ),
+                        content: Text(
+                          result
+                              ? "Game created successfully!"
+                              : "Failed to create game.",
+                          style: const TextStyle(color: Colors.white70),
+                        ),
+                        actions: [
+                          TextButton(
+                            onPressed: () => Navigator.pop(context),
+                            child: const Text(
+                              "OK",
+                              style: TextStyle(color: Colors.amber),
+                            ),
+                          ),
+                        ],
+                      ),
+                    );
+                  },
+                  onSearch: _openSelectedNumbersPage,
+                ),
+
                 const SizedBox(height: 5),
                 Expanded(
                   child: Row(
@@ -184,6 +246,7 @@ class _BingoHomePageState extends State<BingoHomePage> {
                               Expanded(
                                 child: BingoGrid(
                                   selectedNumbers: generatedNumbers,
+                                  isPortrait: MediaQuery.of(context).orientation == Orientation.portrait,
                                 ),
                               ),
                             ],
@@ -218,7 +281,8 @@ class _BingoHomePageState extends State<BingoHomePage> {
                                 ],
                               ),
                               child: Column(
-                                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                                mainAxisAlignment:
+                                    MainAxisAlignment.spaceBetween,
                                 crossAxisAlignment: CrossAxisAlignment.start,
                                 children: [
                                   const Text(
@@ -246,7 +310,12 @@ class _BingoHomePageState extends State<BingoHomePage> {
                               ),
                             ),
 
-                            buildWinnerBox(),
+                            // buildWinnerBox(),
+                            WinnerBox(
+                              selectedNumbers: widget.selectedNumbers,
+                              amount: widget.amount,
+                              cutAmountPercent: widget.cutAmountPercent,
+                            ),
                           ],
                         ),
                       ),
@@ -263,250 +332,4 @@ class _BingoHomePageState extends State<BingoHomePage> {
     );
   }
 
- Widget buildWinnerBox() {
-  final int totalSelected = widget.selectedNumbers.length;
-  final int winAmount =
-      (totalSelected * widget.amount) -
-      ((totalSelected * widget.amount * widget.cutAmountPercent) ~/ 100);
-
-  return Container(
-    padding: const EdgeInsets.all(20),
-    decoration: BoxDecoration(
-      borderRadius: BorderRadius.circular(20),
-      gradient: LinearGradient(
-        colors: [Colors.green.shade700, Colors.green.shade900],
-        begin: Alignment.topLeft,
-        end: Alignment.bottomRight,
-      ),
-      border: Border.all(
-        color: Colors.amberAccent.withOpacity(0.5),
-        width: 2,
-      ),
-      boxShadow: [
-        BoxShadow(
-          color: Colors.black.withOpacity(0.3),
-          blurRadius: 10,
-          offset: const Offset(0, 5),
-        ),
-      ],
-    ),
-    child: Column(
-      crossAxisAlignment: CrossAxisAlignment.center,
-      mainAxisAlignment: MainAxisAlignment.center,
-      children: [
-        Column(
-          mainAxisAlignment: MainAxisAlignment.center,
-          children: const [
-            Icon(Icons.emoji_events, color: Colors.amber, size: 28),
-            SizedBox(width: 10),
-            Text(
-              "Winner",
-              style: TextStyle(
-                color: Colors.white,
-                fontSize: 22,
-                fontWeight: FontWeight.bold,
-              ),
-            ),
-          ],
-        ),
-        
-        const SizedBox(height: 8),
-        Text(
-          "Amount: $winAmount ETB",
-          style: const TextStyle(
-            fontSize: 20,
-            fontWeight: FontWeight.w700,
-            color: Colors.amberAccent,
-          ),
-        ),
-      ],
-    ),
-  );
-}
-
-  Widget _buildTopControls(BuildContext context) {
-    final deviceWidth = MediaQuery.of(context).size.width;
-
-    return SizedBox(
-      width: deviceWidth + 5, // 👈 Add 5 pixels to width
-      child: Container(
-        padding: const EdgeInsets.symmetric(vertical: 5, horizontal: 8),
-        decoration: BoxDecoration(
-          color: Colors.blueGrey[900],
-          borderRadius: BorderRadius.circular(12),
-          boxShadow: [
-            BoxShadow(
-              color: Colors.black.withOpacity(0.7),
-              offset: const Offset(0, 3),
-              blurRadius: 8,
-            ),
-          ],
-        ),
-        child: SingleChildScrollView(
-          scrollDirection: Axis.horizontal,
-          child: Row(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              _iconTextButton(
-                icon: Icons.play_arrow,
-                label: "ጀምር",
-                color: Colors.greenAccent,
-                onPressed: hasStarted
-                    ? null
-                    : () {
-                        setState(() {
-                          generatedNumbers = [];
-                          allNumbers = List.generate(75, (i) => i + 1)
-                            ..shuffle();
-                        });
-                        startGenerating();
-                      },
-              ),
-              const SizedBox(width: 16),
-              _iconTextButton(
-                icon: isPaused ? Icons.play_circle : Icons.pause_circle,
-                label: isPaused ? "Resume" : "Pause",
-                color: Colors.amberAccent,
-                onPressed: togglePauseResume,
-              ),
-              const SizedBox(width: 16),
-              _iconTextButton(
-                icon: isMuted ? Icons.volume_off : Icons.volume_up,
-                label: isMuted ? "Muted" : "Sound",
-                color: Colors.white70,
-                onPressed: () {
-                  setState(() {
-                    isMuted = !isMuted;
-                  });
-                  _audioPlayer.setVolume(isMuted ? 0.0 : 1.0);
-                },
-              ),
-              const SizedBox(width: 16),
-              _iconTextButton(
-                icon: Icons.gamepad,
-                label: "Play Game",
-                color: Colors.lightBlueAccent,
-                onPressed: () async {
-                  setState(() => _isLoading = true);
-
-                  final gameProvider = Provider.of<GameProvider>(
-                    context,
-                    listen: false,
-                  );
-                  bool result = false;
-
-                  try {
-                    result = await gameProvider.createGame(
-                      stakeAmount: widget.amount,
-                      numberOfPlayers: widget.selectedNumbers.length,
-                      cutAmountPercent: widget.cutAmountPercent,
-                      cartela: widget.selectedNumbers.length,
-                    );
-                  } catch (e) {
-                    print("Error creating game: $e");
-                  }
-
-                  setState(() => _isLoading = false);
-
-                  showDialog(
-                    barrierColor: const Color(0xFF1E1E2E),
-                    context: context,
-                    builder: (context) => AlertDialog(
-                      backgroundColor: Colors.grey[900],
-                      title: Text(
-                        result ? "✅ Success" : "❌ Failed",
-                        style: const TextStyle(color: Colors.white),
-                      ),
-                      content: Text(
-                        result
-                            ? "Game created successfully!"
-                            : "Failed to create game.",
-                        style: const TextStyle(color: Colors.white70),
-                      ),
-                      actions: [
-                        TextButton(
-                          onPressed: () => Navigator.pop(context),
-                          child: const Text(
-                            "OK",
-                            style: TextStyle(color: Colors.amber),
-                          ),
-                        ),
-                      ],
-                    ),
-                  );
-                },
-              ),
-              const SizedBox(width: 16),
-              _iconTextButton(
-                icon: Icons.pattern,
-                label: "Pattern",
-                color: Colors.redAccent,
-                onPressed: () {
-                  Navigator.push(
-                    context,
-                    MaterialPageRoute(builder: (_) => const PatternShowPage()),
-                  );
-                },
-              ),
-              const SizedBox(width: 16),
-              _iconTextButton(
-                icon: Icons.search,
-                label: "Search",
-                color: Colors.redAccent,
-                onPressed: () {
-                  final input = _cardNumberController.text.trim();
-                  final number = int.tryParse(input);
-                  if (number != null) {
-                    _cardNumberController.clear();
-                    _openSelectedNumbersPage(openCardNumber: number);
-                  } else {
-                    _openSelectedNumbersPage(openCardNumber: number);
-                  }
-                },
-              ),
-             
-            ],
-          ),
-        ),
-      ),
-    );
-  }
-
-  Widget _iconTextButton({
-    required IconData icon,
-    required String label,
-    required Color color,
-    required VoidCallback? onPressed,
-  }) {
-    return InkWell(
-      borderRadius: BorderRadius.circular(12),
-      onTap: onPressed,
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          Container(
-            decoration: BoxDecoration(
-              color: color.withOpacity(0.2),
-              shape: BoxShape.circle,
-            ),
-            padding: const EdgeInsets.all(8), // reduced from 12
-            child: Icon(
-              icon,
-              color: color,
-              size: 20, // reduced from 28
-            ),
-          ),
-          const SizedBox(height: 4), // optional: slightly smaller spacing
-          Text(
-            label,
-            style: TextStyle(
-              color: color,
-              fontWeight: FontWeight.w600,
-              fontSize: 11, // optional: smaller text
-            ),
-          ),
-        ],
-      ),
-    );
-  }
 }

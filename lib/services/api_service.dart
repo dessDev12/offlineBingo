@@ -20,7 +20,9 @@ class ApiService {
 
     if (response.statusCode == 200) {
       try {
+
         final data = jsonDecode(response.body);
+        print("respsose data"+data.toString());
         return data;
       } catch (e) {
         throw Exception("Failed to parse response JSON: ${response.body}");
