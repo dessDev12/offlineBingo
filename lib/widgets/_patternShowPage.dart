@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:offlinebingo/config/wining_pattern.dart';
 
 class PatternShowPage extends StatefulWidget {
   const PatternShowPage({super.key});
@@ -10,43 +11,49 @@ class PatternShowPage extends StatefulWidget {
 class _PatternShowPageState extends State<PatternShowPage> {
   int currentPatternIndex = 0;
 
-  final List<Map<String, dynamic>> patterns = [
+  List<int> cellIdToGridPos(String cellId) {
+    if (cellId.length != 2) return [-1, -1];
+    final colChar = cellId[0].toLowerCase();
+    final rowChar = cellId[1];
+    const colMap = {'b': 0, 'i': 1, 'n': 2, 'g': 3, 'o': 4};
+    if (!colMap.containsKey(colChar)) return [-1, -1];
+    final col = colMap[colChar]!;
+    final row = int.tryParse(rowChar);
+    if (row == null || row < 1 || row > 5) return [-1, -1];
+    return [row - 1, col];
+  }
+
+  late final List<Map<String, dynamic>> patterns = [
     {
-      "name": "Horizontal Line",
-      "positions": List.generate(5, (i) => [2, i]),
+      "name": "Rows",
+      "positions": BingoPatterns.row
+          .expand((line) => line.map(cellIdToGridPos))
+          .where((pos) => pos[0] != -1)
+          .toList(),
     },
     {
-      "name": "Vertical Line",
-      "positions": List.generate(5, (i) => [i, 1]),
+      "name": "Columns",
+      "positions": BingoPatterns.column
+          .expand((line) => line.map(cellIdToGridPos))
+          .where((pos) => pos[0] != -1)
+          .toList(),
     },
     {
-      "name": "Diagonal ↘️",
-      "positions": List.generate(5, (i) => [i, i]),
-    },
-    {
-      "name": "Diagonal ↙️",
-      "positions": List.generate(5, (i) => [i, 4 - i]),
+      "name": "Diagonals",
+      "positions": BingoPatterns.diagonal
+          .expand((line) => line.map(cellIdToGridPos))
+          .where((pos) => pos[0] != -1)
+          .toList(),
     },
     {
       "name": "Four Corners",
-      "positions": [
-        [0, 0],
-        [0, 4],
-        [4, 0],
-        [4, 4],
-      ],
+      "positions": BingoPatterns.fourCorners
+          .expand((line) => line.map(cellIdToGridPos))
+          .where((pos) => pos[0] != -1)
+          .toList(),
     },
-    {
-      "name": "Full Card",
-      "positions": List.generate(5, (i) => List.generate(5, (j) => [i, j])).expand((e) => e).toList(),
-    },
+    // Add more patterns if you want
   ];
-
-  void _nextPattern() {
-    setState(() {
-      currentPatternIndex = (currentPatternIndex + 1) % patterns.length;
-    });
-  }
 
   @override
   Widget build(BuildContext context) {
@@ -54,70 +61,140 @@ class _PatternShowPageState extends State<PatternShowPage> {
 
     return Scaffold(
       backgroundColor: Colors.black,
-      
       appBar: AppBar(
-        title: const Text("Patterns"),
+        title: const Text("Select Patterns"),
         foregroundColor: Colors.white,
         backgroundColor: Colors.blueGrey[900],
+        elevation: 0,
       ),
-      body: Column(
-        mainAxisAlignment: MainAxisAlignment.center,
-        children: [
-          Text(
-            currentPattern["name"],
-            style: const TextStyle(fontSize: 24, color: Colors.white),
-          ),
-          const SizedBox(height: 20),
-          Center(
-            child: SizedBox(
-              width: 300,
-              height: 300,
-              child: GridView.builder(
-                physics: const NeverScrollableScrollPhysics(),
-                gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
-                  crossAxisCount: 5,
-                ),
-                itemCount: 25,
-                itemBuilder: (context, index) {
-                  int row = index ~/ 5;
-                  int col = index % 5;
-
-                  bool isActive = currentPattern["positions"]
-                      .any((pos) => pos[0] == row && pos[1] == col);
-
-                  return AnimatedContainer(
-                    duration: const Duration(milliseconds: 500),
-                    margin: const EdgeInsets.all(4),
-                    decoration: BoxDecoration(
-                      color: isActive ? Colors.greenAccent : Colors.grey[800],
-                      border: Border.all(color: Colors.white54),
-                      borderRadius: BorderRadius.circular(8),
-                    ),
-                    child: Center(
-                      child: Text(
-                        "${row * 5 + col + 1}",
-                        style: TextStyle(
-                          color: isActive ? Colors.black : Colors.white70,
-                          fontWeight: FontWeight.bold,
+      body: Padding(
+        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 24),
+        child: Column(
+          children: [
+            Card(
+              color: Colors.blueGrey[800],
+              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+              elevation: 6,
+              child: Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+                child: Row(
+                  children: [
+                    const Icon(Icons.grid_on, color: Colors.white70),
+                    // const SizedBox(width: 12),
+                    Expanded(
+                      child: DropdownButtonHideUnderline(
+                        child: DropdownButton<int>(
+                          value: currentPatternIndex,
+                          dropdownColor: Colors.blueGrey[900],
+                          iconEnabledColor: Colors.white,
+                          style: const TextStyle(color: Colors.white, fontSize: 18),
+                          items: List.generate(
+                            patterns.length,
+                            (index) => DropdownMenuItem<int>(
+                              value: index,
+                              child: Text(patterns[index]["name"]),
+                            ),
+                          ),
+                          onChanged: (val) {
+                            if (val != null) {
+                              setState(() {
+                                currentPatternIndex = val;
+                              });
+                            }
+                          },
                         ),
                       ),
                     ),
-                  );
-                },
+                  ],
+                ),
               ),
             ),
-          ),
-          const SizedBox(height: 20),
-          ElevatedButton.icon(
-            onPressed: _nextPattern,
-            icon: const Icon(Icons.change_circle),
-            label: const Text("Next Pattern"),
-            style: ElevatedButton.styleFrom(
-              backgroundColor: Colors.teal,
-              padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 12),
+           
+            const SizedBox(height: 24),
+
+            // B I N G O Text Row
+            SizedBox(
+              width: 320,
+              child: Row(
+                mainAxisAlignment: MainAxisAlignment.spaceAround,
+                children: "BINGO".split('').map((letter) {
+                  return Text(
+                    letter,
+                    style: const TextStyle(
+                      fontSize: 30,
+                      fontWeight: FontWeight.bold,
+                      color: Colors.tealAccent,
+                      shadows: [
+                        Shadow(
+                          blurRadius: 4,
+                          color: Colors.black87,
+                          offset: Offset(2, 2),
+                        )
+                      ],
+                    ),
+                  );
+                }).toList(),
+              ),
             ),
-          ),
-        ],
+
+            const SizedBox(height: 8),
+
+            // Bingo Grid
+            Center(
+              child: SizedBox(
+                width: 320,
+                height: 320,
+                child: GridView.builder(
+                  physics: const NeverScrollableScrollPhysics(),
+                  gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
+                    crossAxisCount: 5,
+                    mainAxisSpacing: 8,
+                    crossAxisSpacing: 8,
+                  ),
+                  itemCount: 25,
+                  itemBuilder: (context, index) {
+                    int row = index ~/ 5;
+                    int col = index % 5;
+
+                    // Reverse numbering: 25 down to 1
+                    int number = 25 - (row * 5 + col);
+
+                    bool isActive = currentPattern["positions"]
+                        .any((pos) => pos[0] == row && pos[1] == col);
+
+                    return AnimatedContainer(
+                      duration: const Duration(milliseconds: 300),
+                      decoration: BoxDecoration(
+                        color: isActive ? Colors.greenAccent : Colors.grey[800],
+                        border: Border.all(color: Colors.white54),
+                        borderRadius: BorderRadius.circular(10),
+                        boxShadow: isActive
+                            ? [
+                                BoxShadow(
+                                  color: Colors.greenAccent.withOpacity(0.6),
+                                  spreadRadius: 2,
+                                  blurRadius: 6,
+                                ),
+                              ]
+                            : null,
+                      ),
+                      child: Center(
+                        child: Text(
+                          "$number",
+                          style: TextStyle(
+                            color: isActive ? Colors.black : Colors.white70,
+                            fontWeight: FontWeight.bold,
+                            fontSize: 16,
+                          ),
+                        ),
+                      ),
+                    );
+                  },
+                ),
+              ),
+            ),
+          ],
+        ),
       ),
     );
   }

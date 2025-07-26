@@ -74,17 +74,32 @@ class TopControlsBar extends StatelessWidget {
                 );
               },
             ),
+            // _iconTextButton(
+            //   icon: Icons.search,
+            //   label: "Search",
+            //   color: Colors.deepPurpleAccent,
+            //   onPressed: () {
+            //     final input = controller.text.trim();
+            //     final number = int.tryParse(input);
+            //     controller.clear();
+            //     onSearch(openCardNumber: number);
+            //   },
+            // ),
             _iconTextButton(
-              icon: Icons.search,
-              label: "Search",
-              color: Colors.deepPurpleAccent,
-              onPressed: () {
-                final input = controller.text.trim();
-                final number = int.tryParse(input);
-                controller.clear();
-                onSearch(openCardNumber: number);
-              },
-            ),
+  icon: Icons.search,
+  label: "Search",
+  color: Colors.deepPurpleAccent,
+  onPressed: () {
+    if (!isPaused) {
+      togglePauseResume(); // Pause the game if playing
+    }
+    final input = controller.text.trim();
+    final number = int.tryParse(input);
+    controller.clear();
+    onSearch(openCardNumber: number);
+  },
+),
+
           ],
         ),
       ),

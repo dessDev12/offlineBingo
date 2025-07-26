@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:just_audio/just_audio.dart';
 import 'package:offlinebingo/config/wining_pattern.dart';
+import 'package:offlinebingo/widgets/AnimatedWinnerDialog.dart';
 import 'package:offlinebingo/widgets/pattern_grid.dart';
 
 class SelectedNumbersPage extends StatefulWidget {
@@ -58,58 +59,64 @@ class _SelectedNumbersPageState extends State<SelectedNumbersPage> {
     });
   }
 
-  Future<void> searchCard(String input) async {
-    final id = int.tryParse(input);
-    if (id == null || id == _lastSearchedId) return;
-    _lastSearchedId = id;
+ Future<void> searchCard(String input) async {
+  final id = int.tryParse(input);
+  if (id == null || id == _lastSearchedId) return;
+  _lastSearchedId = id;
 
-    if (!widget.selectedNumbers.contains(id)) {
-      setState(() {
-        _foundCard = null;
-        _isWinner = null;
-      });
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text("❌ Card number not found.")),
-      );
-      return;
-    }
-
-    final card = widget.cards.firstWhere(
-      (c) => c['cardId'] == id,
-      orElse: () => {},
-    );
-
-    if (card.isEmpty) {
-      setState(() {
-        _foundCard = null;
-        _isWinner = null;
-      });
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text("❌ Card data not found.")),
-      );
-      return;
-    }
-
-    final win = checkAnyTwoLineWin(card);
-
+  if (!widget.selectedNumbers.contains(id)) {
     setState(() {
-      _foundCard = card;
-      _isWinner = win;
+      _foundCard = null;
+      _isWinner = null;
     });
+    ScaffoldMessenger.of(context).showSnackBar(
+      const SnackBar(content: Text("❌ Card number not found.")),
+    );
+    return;
+  }
 
-    try {
-      // Stop previous sound if any
-      await _audioPlayer.stop();
+  final card = widget.cards.firstWhere(
+    (c) => c['cardId'] == id,
+    orElse: () => {},
+  );
 
-      // Load new asset based on win/lose
-      await _audioPlayer.setAsset("assets/sounds/${win ? 'win.ogg' : 'lose.ogg'}");
-      
-      // Play the sound
-      _audioPlayer.play();
-    } catch (e) {
-      debugPrint("Audio error: $e");
+  if (card.isEmpty) {
+    setState(() {
+      _foundCard = null;
+      _isWinner = null;
+    });
+    ScaffoldMessenger.of(context).showSnackBar(
+      const SnackBar(content: Text("❌ Card data not found.")),
+    );
+    return;
+  }
+
+  final win = checkAnyTwoLineWin(card);
+
+  setState(() {
+    _foundCard = card;
+    _isWinner = win;
+  });
+
+  try {
+    await _audioPlayer.stop();
+    await _audioPlayer.setAsset("assets/sounds/${win ? 'win.ogg' : 'lose.ogg'}");
+    _audioPlayer.play();
+  } catch (e) {
+    debugPrint("Audio error: $e");
+  }
+
+  if (win) {
+    // Show animated winner dialog
+    if (mounted) {
+      showDialog(
+        context: context,
+        barrierDismissible: false,
+        builder: (_) => const AnimatedWinnerDialog(),
+      );
     }
   }
+}
 
   @override
   void dispose() {
@@ -178,8 +185,8 @@ class _SelectedNumbersPageState extends State<SelectedNumbersPage> {
                     const SizedBox(height: 20),
                     Text(
                       _isWinner == true
-                          ? "🎉 This card is a WINNER!"
-                          : "NO winner",
+                          ? " WINNER!"
+                          : "No Winner",
                       style: TextStyle(
                         fontSize: 18,
                         color: _isWinner == true ? Colors.greenAccent : Colors.redAccent,

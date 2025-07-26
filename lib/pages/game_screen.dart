@@ -32,7 +32,7 @@ class _BingoHomePageState extends State<BingoHomePage> {
   List<int> generatedNumbers = [];
   List<int> allNumbers = List.generate(75, (i) => i + 1)..shuffle();
   Timer? _timer;
-  bool isPaused = false;
+  bool isPaused = true;
   bool isMuted = false;
   bool _isLoading = false;
   final AudioPlayer _audioPlayer = AudioPlayer(); // just_audio player
