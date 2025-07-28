@@ -23,37 +23,50 @@ class _PatternShowPageState extends State<PatternShowPage> {
     return [row - 1, col];
   }
 
-  late final List<Map<String, dynamic>> patterns = [
-    {
-      "name": "Rows",
-      "positions": BingoPatterns.row
-          .expand((line) => line.map(cellIdToGridPos))
-          .where((pos) => pos[0] != -1)
-          .toList(),
-    },
-    {
-      "name": "Columns",
-      "positions": BingoPatterns.column
-          .expand((line) => line.map(cellIdToGridPos))
-          .where((pos) => pos[0] != -1)
-          .toList(),
-    },
-    {
-      "name": "Diagonals",
-      "positions": BingoPatterns.diagonal
-          .expand((line) => line.map(cellIdToGridPos))
-          .where((pos) => pos[0] != -1)
-          .toList(),
-    },
-    {
-      "name": "Four Corners",
-      "positions": BingoPatterns.fourCorners
-          .expand((line) => line.map(cellIdToGridPos))
-          .where((pos) => pos[0] != -1)
-          .toList(),
-    },
-    // Add more patterns if you want
-  ];
+  final Map<String, List<List<String>>> bingoPatternMap = {
+    "Rows": BingoPatterns.row,
+    "Columns": BingoPatterns.column,
+    "Diagonals": BingoPatterns.diagonal,
+    "Four Corners": BingoPatterns.fourCorners,
+    "One Line": BingoPatterns.oneLine,
+    "Inner Corners": BingoPatterns.innerCorners,
+    "Inner or Four Corners": BingoPatterns.innerOrFourCorners,
+    "L Pattern": BingoPatterns.lPattern,
+    "Reverse L": BingoPatterns.reverseL,
+    "T Pattern": BingoPatterns.tPattern,
+    "Reverse T": BingoPatterns.reverseT,
+    "Plus": BingoPatterns.plus,
+    "Square": BingoPatterns.square,
+    "X Pattern": BingoPatterns.xPattern,
+    "U Pattern": BingoPatterns.uPattern,
+    "Cross": BingoPatterns.cross,
+    "Diamond": BingoPatterns.diamond,
+    "Postage Stamp": BingoPatterns.postageStamp,
+    "Big Diamond": BingoPatterns.bigDiamond,
+    "Letter H": BingoPatterns.letterH,
+    "Letter C": BingoPatterns.letterC,
+    "Letter E": BingoPatterns.letterE,
+    "Smiley Face": BingoPatterns.smileyFace,
+    "Triangle": BingoPatterns.triangle,
+    "Zigzag": BingoPatterns.zigzag,
+    "Crescent": BingoPatterns.crescent,
+    "Lightning Bolt": BingoPatterns.lightningBolt,
+    "Any Two Line": BingoPatterns.anyTwoLine,
+  };
+
+  late final List<Map<String, dynamic>> patterns = bingoPatternMap.entries.map((
+    entry,
+  ) {
+    final name = entry.key;
+    final lines = entry.value;
+
+    final positions = lines
+        .expand((line) => line.map(cellIdToGridPos))
+        .where((pos) => pos[0] != -1)
+        .toList();
+
+    return {"name": name, "positions": positions};
+  }).toList();
 
   @override
   Widget build(BuildContext context) {
@@ -73,10 +86,15 @@ class _PatternShowPageState extends State<PatternShowPage> {
           children: [
             Card(
               color: Colors.blueGrey[800],
-              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+              shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(12),
+              ),
               elevation: 6,
               child: Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 16,
+                  vertical: 12,
+                ),
                 child: Row(
                   children: [
                     const Icon(Icons.grid_on, color: Colors.white70),
@@ -87,7 +105,10 @@ class _PatternShowPageState extends State<PatternShowPage> {
                           value: currentPatternIndex,
                           dropdownColor: Colors.blueGrey[900],
                           iconEnabledColor: Colors.white,
-                          style: const TextStyle(color: Colors.white, fontSize: 18),
+                          style: const TextStyle(
+                            color: Colors.white,
+                            fontSize: 18,
+                          ),
                           items: List.generate(
                             patterns.length,
                             (index) => DropdownMenuItem<int>(
@@ -109,7 +130,7 @@ class _PatternShowPageState extends State<PatternShowPage> {
                 ),
               ),
             ),
-           
+
             const SizedBox(height: 24),
 
             // B I N G O Text Row
@@ -129,7 +150,7 @@ class _PatternShowPageState extends State<PatternShowPage> {
                           blurRadius: 4,
                           color: Colors.black87,
                           offset: Offset(2, 2),
-                        )
+                        ),
                       ],
                     ),
                   );
@@ -159,8 +180,9 @@ class _PatternShowPageState extends State<PatternShowPage> {
                     // Reverse numbering: 25 down to 1
                     int number = 25 - (row * 5 + col);
 
-                    bool isActive = currentPattern["positions"]
-                        .any((pos) => pos[0] == row && pos[1] == col);
+                    bool isActive = currentPattern["positions"].any(
+                      (pos) => pos[0] == row && pos[1] == col,
+                    );
 
                     return AnimatedContainer(
                       duration: const Duration(milliseconds: 300),

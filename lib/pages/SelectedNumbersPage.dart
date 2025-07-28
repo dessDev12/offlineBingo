@@ -25,8 +25,54 @@ class _SelectedNumbersPageState extends State<SelectedNumbersPage> {
   final AudioPlayer _audioPlayer = AudioPlayer();
 
   Map<String, dynamic>? _foundCard;
-  bool? _isWinner;
+  //bool? _isWinner;
+  String? _winningPatternName;
   int? _lastSearchedId;
+
+  final Map<String, List<List<String>>> bingoPatternMap = {
+    "Rows": BingoPatterns.row,
+    "Columns": BingoPatterns.column,
+    "Diagonals": BingoPatterns.diagonal,
+    "Four Corners": BingoPatterns.fourCorners,
+    "One Line": BingoPatterns.oneLine,
+    "Inner Corners": BingoPatterns.innerCorners,
+    "Inner or Four Corners": BingoPatterns.innerOrFourCorners,
+    "L Pattern": BingoPatterns.lPattern,
+    "Reverse L": BingoPatterns.reverseL,
+    "T Pattern": BingoPatterns.tPattern,
+    "Reverse T": BingoPatterns.reverseT,
+    "Plus": BingoPatterns.plus,
+    "Square": BingoPatterns.square,
+    "X Pattern": BingoPatterns.xPattern,
+    "U Pattern": BingoPatterns.uPattern,
+    "Cross": BingoPatterns.cross,
+    "Diamond": BingoPatterns.diamond,
+    "Postage Stamp": BingoPatterns.postageStamp,
+    "Big Diamond": BingoPatterns.bigDiamond,
+    "Letter H": BingoPatterns.letterH,
+    "Letter C": BingoPatterns.letterC,
+    "Letter E": BingoPatterns.letterE,
+    "Smiley Face": BingoPatterns.smileyFace,
+    "Triangle": BingoPatterns.triangle,
+    "Zigzag": BingoPatterns.zigzag,
+    "Crescent": BingoPatterns.crescent,
+    "Lightning Bolt": BingoPatterns.lightningBolt,
+    "Any Two Line": BingoPatterns.anyTwoLine,
+  };
+
+  String? getWinningPatternName(Map<String, dynamic> card) {
+    for (final entry in bingoPatternMap.entries) {
+      final patternName = entry.key;
+      final patternLines = entry.value;
+
+      for (final line in patternLines) {
+        if (isPatternCompleted(line, card)) {
+          return patternName;
+        }
+      }
+    }
+    return null;
+  }
 
   bool isPatternCompleted(List<String> pattern, Map<String, dynamic> card) {
     for (final cell in pattern) {
@@ -59,64 +105,63 @@ class _SelectedNumbersPageState extends State<SelectedNumbersPage> {
     });
   }
 
- Future<void> searchCard(String input) async {
-  final id = int.tryParse(input);
-  if (id == null || id == _lastSearchedId) return;
-  _lastSearchedId = id;
+  Future<void> searchCard(String input) async {
+    final id = int.tryParse(input);
+    if (id == null || id == _lastSearchedId) return;
+    _lastSearchedId = id;
 
-  if (!widget.selectedNumbers.contains(id)) {
-    setState(() {
-      _foundCard = null;
-      _isWinner = null;
-    });
-    ScaffoldMessenger.of(context).showSnackBar(
-      const SnackBar(content: Text("❌ Card number not found.")),
-    );
-    return;
-  }
-
-  final card = widget.cards.firstWhere(
-    (c) => c['cardId'] == id,
-    orElse: () => {},
-  );
-
-  if (card.isEmpty) {
-    setState(() {
-      _foundCard = null;
-      _isWinner = null;
-    });
-    ScaffoldMessenger.of(context).showSnackBar(
-      const SnackBar(content: Text("❌ Card data not found.")),
-    );
-    return;
-  }
-
-  final win = checkAnyTwoLineWin(card);
-
-  setState(() {
-    _foundCard = card;
-    _isWinner = win;
-  });
-
-  try {
-    await _audioPlayer.stop();
-    await _audioPlayer.setAsset("assets/sounds/${win ? 'win.ogg' : 'lose.ogg'}");
-    _audioPlayer.play();
-  } catch (e) {
-    debugPrint("Audio error: $e");
-  }
-
-  if (win) {
-    // Show animated winner dialog
-    if (mounted) {
-      showDialog(
-        context: context,
-        barrierDismissible: false,
-        builder: (_) => const AnimatedWinnerDialog(),
-      );
+    if (!widget.selectedNumbers.contains(id)) {
+      setState(() {
+        _foundCard = null;
+        _winningPatternName = null;
+      });
+      ScaffoldMessenger.of(
+        context,
+      ).showSnackBar(const SnackBar(content: Text("❌ Card number not found.")));
+      return;
     }
+
+    final card = widget.cards.firstWhere(
+      (c) => c['cardId'] == id,
+      orElse: () => {},
+    );
+
+    if (card.isEmpty) {
+      setState(() {
+        _foundCard = null;
+        _winningPatternName = null;
+      });
+      ScaffoldMessenger.of(
+        context,
+      ).showSnackBar(const SnackBar(content: Text("❌ Card data not found.")));
+      return;
+    }
+
+    final winName = getWinningPatternName(card);
+
+    setState(() {
+      _foundCard = card;
+      _winningPatternName = winName;
+    });
+
+    try {
+      await _audioPlayer.stop();
+      await _audioPlayer.setAsset(
+        "assets/sounds/${winName != null ? 'winner.mp3' : 'not-win.mp3'}",
+      );
+      _audioPlayer.play();
+    } catch (e) {
+      debugPrint("Audio error: $e");
+    }
+
+    //if (winName != null && mounted) {
+    //showDialog(
+    // context: context,
+    // barrierDismissible: false,
+    // builder: (_) => const AnimatedWinnerDialog(),
+    // );
+    //}
   }
-}
 
   @override
   void dispose() {
@@ -184,14 +229,17 @@ class _SelectedNumbersPageState extends State<SelectedNumbersPage> {
                     ),
                     const SizedBox(height: 20),
                     Text(
-                      _isWinner == true
-                          ? " WINNER!"
+                      _winningPatternName != null
+                          ? " Winner - Pattern type\n${_winningPatternName!}"
                           : "No Winner",
                       style: TextStyle(
                         fontSize: 18,
-                        color: _isWinner == true ? Colors.greenAccent : Colors.redAccent,
+                        color: _winningPatternName != null
+                            ? Colors.greenAccent
+                            : Colors.redAccent,
                         fontWeight: FontWeight.bold,
                       ),
+                      textAlign: TextAlign.center,
                     ),
                   ],
                 ),

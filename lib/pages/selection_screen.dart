@@ -14,7 +14,7 @@ class _NumberSelectionScreenState extends State<NumberSelectionScreen> {
   List<int> selectedNumbers = [];
   String cutAmountPercent = '10%';
 
-  String bingoId = 'BINGO12345';
+
   String username = '';
   double balance = 0.0;
   bool _isLoading = false;
@@ -97,7 +97,7 @@ class _NumberSelectionScreenState extends State<NumberSelectionScreen> {
     _isLoading = false;
   });
 
-  if (!result) {
+  if (result) {
     // Navigate to BingoHomePage only on success
     Navigator.push(
       context,
@@ -293,7 +293,7 @@ void _loadBalance() async {
               value: cutAmountPercent,
               underline: const SizedBox.shrink(),
               style: const TextStyle(color: Colors.white, fontSize: 16),
-              items: ['10%', '20%', '50%']
+              items: ['10%', '20%','25%','30%','40%', '50%']
                   .map((e) => DropdownMenuItem(
                         value: e,
                         child: Text(e),

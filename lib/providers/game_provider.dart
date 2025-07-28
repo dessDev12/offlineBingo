@@ -10,7 +10,6 @@ class GameProvider extends ChangeNotifier {
     required int numberOfPlayers,
     required int cutAmountPercent,
     required int cartela,
-    
   }) async {
     final prefs = await SharedPreferences.getInstance();
     final userId = prefs.getString('userId');
@@ -19,9 +18,8 @@ class GameProvider extends ChangeNotifier {
     if (userId == null || token == null) {
       return false;
     }
-     final random = Random();
+    final random = Random();
     final gameId = (random.nextInt(100) + 1).toString();
-
 
     final url = Uri.parse('https://vpsdomain.katbingo.net/api/game/create');
 
@@ -32,8 +30,9 @@ class GameProvider extends ChangeNotifier {
       'numberOfPlayers': numberOfPlayers,
       'cutAmountPercent': cutAmountPercent,
       'cartela': 1,
-      'gameId': "5",
+      'gameId': 5,
     });
+    print("body_"+body);
 
     try {
       debugPrint(" Sending POST request to: $url");
@@ -41,21 +40,15 @@ class GameProvider extends ChangeNotifier {
 
       final response = await http.post(
         url,
-        headers: {
-          'x-auth-token': token, 
-          'Content-Type': 'application/json',
-        },
+        headers: {'x-auth-token': token, 'Content-Type': 'application/json'},
         body: body,
       );
-
       debugPrint("✅ Status Code: ${response.statusCode}");
       debugPrint("📨 Response Body: ${response.body}");
 
       if (response.statusCode == 201) {
-        
         return true;
       } else {
-        
         return false;
       }
     } catch (e) {

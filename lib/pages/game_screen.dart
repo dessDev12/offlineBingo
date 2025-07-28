@@ -1,5 +1,6 @@
 import 'dart:async';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:just_audio/just_audio.dart'; // Replace audioplayers
 import 'package:offlinebingo/config/card_pattern.dart';
 import 'package:offlinebingo/pages/SelectedNumbersPage.dart';
@@ -35,7 +36,7 @@ class _BingoHomePageState extends State<BingoHomePage> {
   bool isPaused = true;
   bool isMuted = false;
   bool _isLoading = false;
-  final AudioPlayer _audioPlayer = AudioPlayer(); // just_audio player
+  final AudioPlayer _audioPlayer = AudioPlayer();
   bool hasStarted = false;
 
   final TextEditingController _cardNumberController = TextEditingController();
@@ -155,6 +156,8 @@ class _BingoHomePageState extends State<BingoHomePage> {
     });
   }
 
+  bool _isPortable = false;
+
   @override
   Widget build(BuildContext context) {
     return Scaffold(
@@ -164,138 +167,314 @@ class _BingoHomePageState extends State<BingoHomePage> {
         title: const Text("ቢንጎ ጨዋታ", style: TextStyle(color: Colors.white)),
         backgroundColor: const Color(0xFF1E1E2E),
         elevation: 2,
+        actions: [
+          IconButton(
+            icon: Icon(
+              _isPortable
+                  ? Icons.screen_rotation
+                  : Icons.stay_current_landscape,
+              color: Colors.amber,
+            ),
+            tooltip: _isPortable ? "Switch to Landscape" : "Switch to Portrait",
+            onPressed: () {
+              setState(() {
+                _isPortable = !_isPortable;
+              });
+            },
+          ),
+        ],
       ),
-      body: Stack(
-        children: [
-          Padding(
-            padding: const EdgeInsets.all(1.0),
-            child: Column(
+      body: _isPortable == false
+          ? Stack(
               children: [
-                TopControlsBar(
-                  isPaused: isPaused,
-                  isMuted: isMuted,
-                  isLoading: _isLoading,
-                  controller: _cardNumberController,
-                  togglePauseResume: togglePauseResume,
-                  toggleMute: () {
-                    setState(() {
-                      isMuted = !isMuted;
-                    });
-                    _audioPlayer.setVolume(isMuted ? 0.0 : 1.0);
-                  },
-                  onPlayGame: () async {
-                    setState(() => _isLoading = true);
-                    final gameProvider = Provider.of<GameProvider>(
-                      context,
-                      listen: false,
-                    );
-                    bool result = false;
-                    try {
-                      result = await gameProvider.createGame(
-                        stakeAmount: widget.amount,
-                        numberOfPlayers: widget.selectedNumbers.length,
-                        cutAmountPercent: widget.cutAmountPercent,
-                        cartela: widget.selectedNumbers.length,
-                      );
-                    } catch (e) {
-                      print("Error creating game: $e");
-                    }
-                    setState(() => _isLoading = false);
-
-                    showDialog(
-                      barrierColor: const Color(0xFF1E1E2E),
-                      context: context,
-                      builder: (context) => AlertDialog(
-                        backgroundColor: Colors.grey[900],
-                        title: Text(
-                          result ? "✅ Success" : "❌ Failed",
-                          style: const TextStyle(color: Colors.white),
-                        ),
-                        content: Text(
-                          result
-                              ? "Game created successfully!"
-                              : "Failed to create game.",
-                          style: const TextStyle(color: Colors.white70),
-                        ),
-                        actions: [
-                          TextButton(
-                            onPressed: () => Navigator.pop(context),
-                            child: const Text(
-                              "OK",
-                              style: TextStyle(color: Colors.amber),
-                            ),
-                          ),
-                        ],
-                      ),
-                    );
-                  },
-                  onSearch: _openSelectedNumbersPage,
-                ),
-
-                const SizedBox(height: 5),
-                Expanded(
-                  child: Row(
-                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                Padding(
+                  padding: const EdgeInsets.all(1.0),
+                  child: Column(
+                    mainAxisAlignment: MainAxisAlignment.spaceEvenly,
                     children: [
-                      // BINGO GRID LEFT SIDE
+                      TopControlsBar(
+                        isPaused: isPaused,
+                        isMuted: isMuted,
+                        isLoading: _isLoading,
+                        controller: _cardNumberController,
+                        togglePauseResume: togglePauseResume,
+                        toggleMute: () {
+                          setState(() {
+                            isMuted = !isMuted;
+                          });
+                          _audioPlayer.setVolume(isMuted ? 0.0 : 1.0);
+                        },
+                        onPlayGame: () async {
+                          setState(() {
+                            _isPortable = true;
+                          });
+                        },
+
+                        onSearch: _openSelectedNumbersPage,
+                      ),
+
+                      const SizedBox(height: 5),
                       Expanded(
-                        flex: 3,
-                        child: Container(
-                          child: Column(
-                            children: [
-                              Expanded(
-                                child: BingoGrid(
-                                  selectedNumbers: generatedNumbers,
-                                  isPortrait: MediaQuery.of(context).orientation == Orientation.portrait,
+                        child: Row(
+                          crossAxisAlignment: CrossAxisAlignment.stretch,
+
+                          children: [
+                            // BINGO GRID LEFT SIDE
+                            Expanded(
+                              flex: 3,
+                              child: Container(
+                                child: Column(
+                                  children: [
+                                    Expanded(
+                                      child: BingoGrid(
+                                        selectedNumbers: generatedNumbers,
+                                        isPortrait:
+                                            MediaQuery.of(
+                                              context,
+                                            ).orientation ==
+                                            Orientation.portrait,
+                                        useRowLayout: false,
+                                      ),
+                                    ),
+                                  ],
                                 ),
                               ),
-                            ],
-                          ),
-                        ),
-                      ),
+                            ),
 
-                      const SizedBox(width: 12),
-                      // RIGHT PANEL (Latest Number & Winner Section)
-                      Expanded(
-                        flex: 2,
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.stretch,
-                          children: [
-                            // CALLED NUMBER BOX
-                            Container(
-                              padding: const EdgeInsets.all(16),
-                              margin: const EdgeInsets.only(bottom: 12),
-                              decoration: BoxDecoration(
-                                color: Colors.blueGrey[800],
-                                borderRadius: BorderRadius.circular(16),
-                                border: Border.all(
-                                  color: Colors.amberAccent.withOpacity(0.6),
-                                  width: 1.5,
-                                ),
-                                boxShadow: [
-                                  BoxShadow(
-                                    color: Colors.black.withOpacity(0.3),
-                                    blurRadius: 6,
-                                    offset: const Offset(0, 3),
+                            const SizedBox(width: 12),
+                            // RIGHT PANEL (Latest Number & Winner Section)
+                            Expanded(
+                              flex: 3,
+                              child: Column(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: [
+                                  // CALLED NUMBER BOX
+                                  Container(
+                                    padding: const EdgeInsets.all(16),
+                                    margin: const EdgeInsets.only(bottom: 12),
+                                    decoration: BoxDecoration(
+                                      color: Colors.blueGrey[800],
+                                      borderRadius: BorderRadius.circular(16),
+                                      border: Border.all(
+                                        color: Colors.amberAccent.withOpacity(
+                                          0.6,
+                                        ),
+                                        width: 1.5,
+                                      ),
+                                      boxShadow: [
+                                        BoxShadow(
+                                          color: Colors.black.withOpacity(0.3),
+                                          blurRadius: 6,
+                                          offset: const Offset(0, 3),
+                                        ),
+                                      ],
+                                    ),
+                                    child: Column(
+                                      mainAxisAlignment:
+                                          MainAxisAlignment.spaceBetween,
+                                      crossAxisAlignment:
+                                          CrossAxisAlignment.start,
+                                      children: [
+                                        const Text(
+                                          " Latest Number",
+                                          style: TextStyle(
+                                            color: Colors.white70,
+                                            fontSize: 16,
+                                            fontWeight: FontWeight.bold,
+                                          ),
+                                        ),
+                                        const SizedBox(height: 10),
+                                        Center(
+                                          child: Text(
+                                            generatedNumbers.isNotEmpty
+                                                ? "${getBingoPrefix(generatedNumbers.last).toUpperCase()} ${generatedNumbers.last}"
+                                                : "--",
+                                            style: const TextStyle(
+                                              color: Colors.amberAccent,
+                                              fontSize: 36,
+                                              fontWeight: FontWeight.bold,
+                                            ),
+                                          ),
+                                        ),
+                                      ],
+                                    ),
+                                  ),
+
+                                  Container(
+                                    decoration: BoxDecoration(
+                                      color: Colors.blueGrey[800],
+                                      borderRadius: BorderRadius.circular(16),
+                                      border: Border.all(
+                                        color: Colors.amberAccent.withOpacity(
+                                          0.6,
+                                        ),
+                                        width: 1.5,
+                                      ),
+                                      boxShadow: [
+                                        BoxShadow(
+                                          color: Colors.black.withOpacity(0.3),
+                                          blurRadius: 6,
+                                          offset: const Offset(0, 3),
+                                        ),
+                                      ],
+                                    ),
+                                    child: WinnerBox(
+                                      selectedNumbers: widget.selectedNumbers,
+                                      amount: widget.amount,
+                                      cutAmountPercent: widget.cutAmountPercent,
+                                    ),
                                   ),
                                 ],
                               ),
-                              child: Column(
-                                mainAxisAlignment:
-                                    MainAxisAlignment.spaceBetween,
-                                crossAxisAlignment: CrossAxisAlignment.start,
-                                children: [
-                                  const Text(
-                                    "📢 Latest Number",
-                                    style: TextStyle(
-                                      color: Colors.white70,
-                                      fontSize: 16,
-                                      fontWeight: FontWeight.bold,
-                                    ),
+                            ),
+                          ],
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+                if (_isLoading)
+                  const Center(
+                    child: CircularProgressIndicator(color: Colors.amber),
+                  ),
+              ],
+            )
+          : Stack(
+              children: [
+                Padding(
+                  padding: const EdgeInsets.all(1.0),
+                  child: Column(
+                    children: [
+                      TopControlsBar(
+                        isPaused: isPaused,
+                        isMuted: isMuted,
+                        isLoading: _isLoading,
+                        controller: _cardNumberController,
+                        togglePauseResume: togglePauseResume,
+                        toggleMute: () {
+                          setState(() {
+                            isMuted = !isMuted;
+                          });
+                          _audioPlayer.setVolume(isMuted ? 0.0 : 1.0);
+                        },
+                        onPlayGame: () async {
+                          setState(() => _isLoading = true);
+                          final gameProvider = Provider.of<GameProvider>(
+                            context,
+                            listen: false,
+                          );
+                          bool result = false;
+                          try {
+                            result = await gameProvider.createGame(
+                              stakeAmount: widget.amount,
+                              numberOfPlayers: widget.selectedNumbers.length,
+                              cutAmountPercent: widget.cutAmountPercent,
+                              cartela: widget.selectedNumbers.length,
+                            );
+                          } catch (e) {
+                            print("Error creating game: $e");
+                          }
+                          setState(() => _isLoading = false);
+
+                          showDialog(
+                            barrierColor: const Color(0xFF1E1E2E),
+                            context: context,
+                            builder: (context) => AlertDialog(
+                              backgroundColor: Colors.grey[900],
+                              title: Text(
+                                result ? "✅ Success" : "❌ Failed",
+                                style: const TextStyle(color: Colors.white),
+                              ),
+                              content: Text(
+                                result
+                                    ? "Game created successfully!"
+                                    : "Failed to create game.",
+                                style: const TextStyle(color: Colors.white70),
+                              ),
+                              actions: [
+                                TextButton(
+                                  onPressed: () => Navigator.pop(context),
+                                  child: const Text(
+                                    "OK",
+                                    style: TextStyle(color: Colors.amber),
                                   ),
-                                  const SizedBox(height: 10),
-                                  Center(
-                                    child: Text(
+                                ),
+                              ],
+                            ),
+                          );
+                        },
+                        onSearch: _openSelectedNumbersPage,
+                      ),
+
+                      const SizedBox(height: 8),
+
+                      /// Top Row: Winner + Latest Number
+                      IntrinsicHeight(
+                        child: Row(
+                          crossAxisAlignment: CrossAxisAlignment.stretch,
+                          children: [
+                            // Winner Box
+                            Expanded(
+                              flex: 3,
+                              child: Container(
+                                decoration: BoxDecoration(
+                                  color: Colors.green[900],
+                                  borderRadius: BorderRadius.circular(16),
+                                  border: Border.all(
+                                    color: Colors.greenAccent.withOpacity(0.6),
+                                    width: 1.5,
+                                  ),
+                                  boxShadow: [
+                                    BoxShadow(
+                                      color: Colors.black.withOpacity(0.2),
+                                      blurRadius: 5,
+                                      offset: const Offset(0, 3),
+                                    ),
+                                  ],
+                                ),
+                                padding: const EdgeInsets.all(16),
+                                child: WinnerBox(
+                                  selectedNumbers: widget.selectedNumbers,
+                                  amount: widget.amount,
+                                  cutAmountPercent: widget.cutAmountPercent,
+                                ),
+                              ),
+                            ),
+                            const SizedBox(width: 8),
+
+                            // Latest Number Box
+                            Expanded(
+                              flex: 3,
+                              child: Container(
+                                padding: const EdgeInsets.all(16),
+                                decoration: BoxDecoration(
+                                  color: Colors.blueGrey[800],
+                                  borderRadius: BorderRadius.circular(16),
+                                  border: Border.all(
+                                    color: Colors.amberAccent.withOpacity(0.6),
+                                    width: 1.5,
+                                  ),
+                                  boxShadow: [
+                                    BoxShadow(
+                                      color: Colors.black.withOpacity(0.3),
+                                      blurRadius: 6,
+                                      offset: const Offset(0, 3),
+                                    ),
+                                  ],
+                                ),
+                                child: Column(
+                                  mainAxisAlignment: MainAxisAlignment.center,
+                                  children: [
+                                    const Text(
+                                      "🎯 Latest Number",
+                                      style: TextStyle(
+                                        color: Colors.white70,
+                                        fontSize: 16,
+                                        fontWeight: FontWeight.bold,
+                                      ),
+                                    ),
+                                    const SizedBox(height: 12),
+                                    Text(
                                       generatedNumbers.isNotEmpty
                                           ? "${getBingoPrefix(generatedNumbers.last).toUpperCase()} ${generatedNumbers.last}"
                                           : "--",
@@ -305,31 +484,36 @@ class _BingoHomePageState extends State<BingoHomePage> {
                                         fontWeight: FontWeight.bold,
                                       ),
                                     ),
-                                  ),
-                                ],
+                                  ],
+                                ),
                               ),
                             ),
-
-                            // buildWinnerBox(),
-                            WinnerBox(
-                              selectedNumbers: widget.selectedNumbers,
-                              amount: widget.amount,
-                              cutAmountPercent: widget.cutAmountPercent,
-                            ),
                           ],
+                        ),
+                      ),
+
+                      const SizedBox(height: 10),
+
+                      /// BingoGrid full width below
+                      Expanded(
+                        child: BingoGrid(
+                          selectedNumbers: generatedNumbers,
+                          isPortrait:
+                              MediaQuery.of(context).orientation ==
+                              Orientation.portrait,
+                          useRowLayout: true, // ✅ Using row layout
                         ),
                       ),
                     ],
                   ),
                 ),
+
+                if (_isLoading)
+                  const Center(
+                    child: CircularProgressIndicator(color: Colors.amber),
+                  ),
               ],
             ),
-          ),
-          if (_isLoading)
-            const Center(child: CircularProgressIndicator(color: Colors.amber)),
-        ],
-      ),
     );
   }
-
 }

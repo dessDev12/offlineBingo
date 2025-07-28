@@ -56,7 +56,7 @@ class TopControlsBar extends StatelessWidget {
               onPressed: toggleMute,
             ),
             _iconTextButton(
-              icon: Icons.gamepad,
+              icon: Icons.rotate_left_rounded,
               label: "Play Game",
               color: Colors.lightGreenAccent,
               onPressed: onPlayGame,
@@ -68,9 +68,7 @@ class TopControlsBar extends StatelessWidget {
               onPressed: () {
                 Navigator.push(
                   context,
-                  MaterialPageRoute(
-                    builder: (_) => const PatternShowPage(),
-                  ),
+                  MaterialPageRoute(builder: (_) => const PatternShowPage()),
                 );
               },
             ),
@@ -86,20 +84,19 @@ class TopControlsBar extends StatelessWidget {
             //   },
             // ),
             _iconTextButton(
-  icon: Icons.search,
-  label: "Search",
-  color: Colors.deepPurpleAccent,
-  onPressed: () {
-    if (!isPaused) {
-      togglePauseResume(); // Pause the game if playing
-    }
-    final input = controller.text.trim();
-    final number = int.tryParse(input);
-    controller.clear();
-    onSearch(openCardNumber: number);
-  },
-),
-
+              icon: Icons.search,
+              label: "Search",
+              color: Colors.deepPurpleAccent,
+              onPressed: () {
+                if (!isPaused) {
+                  togglePauseResume(); // Pause the game if playing
+                }
+                final input = controller.text.trim();
+                final number = int.tryParse(input);
+                controller.clear();
+                onSearch(openCardNumber: number);
+              },
+            ),
           ],
         ),
       ),

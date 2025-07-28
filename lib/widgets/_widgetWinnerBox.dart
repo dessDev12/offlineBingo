@@ -15,30 +15,13 @@ class WinnerBox extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final int totalSelected = selectedNumbers.length;
-    final int winAmount = (totalSelected * amount) -
+    final int winAmount =
+        (totalSelected * amount) -
         ((totalSelected * amount * cutAmountPercent) ~/ 100);
 
     return Container(
       padding: const EdgeInsets.all(20),
-      decoration: BoxDecoration(
-        borderRadius: BorderRadius.circular(20),
-        gradient: LinearGradient(
-          colors: [Colors.green.shade700, Colors.green.shade900],
-          begin: Alignment.topLeft,
-          end: Alignment.bottomRight,
-        ),
-        border: Border.all(
-          color: Colors.amberAccent.withOpacity(0.5),
-          width: 2,
-        ),
-        boxShadow: [
-          BoxShadow(
-            color: Colors.black.withOpacity(0.3),
-            blurRadius: 10,
-            offset: const Offset(0, 5),
-          ),
-        ],
-      ),
+      decoration: BoxDecoration(borderRadius: BorderRadius.circular(20)),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.center,
         mainAxisAlignment: MainAxisAlignment.center,

@@ -21,12 +21,12 @@ class AuthProvider extends ChangeNotifier {
       _userEmail = username;
       final prefs = await SharedPreferences.getInstance();
       await prefs.setString('token', result['token']);
-      await prefs.setString('username', username);
+      await prefs.setString('username', "user");
       await prefs.setString('role', result['role'] ?? '');
       await prefs.setString('userId', result['id'] ?? '');
       await prefs.setString('houseId', result['houseId'] ?? '');
       // await prefs.setInt('package', (result['package'] ?? 0).toInt());
-      await prefs.setInt('package', result['package'] ?? 0);
+      await prefs.setInt('package', result['package'] ?? 0.0);
       
 
       notifyListeners();
