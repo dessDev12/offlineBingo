@@ -8,7 +8,7 @@ class TopControlsBar extends StatelessWidget {
   final TextEditingController controller;
   final VoidCallback togglePauseResume;
   final VoidCallback toggleMute;
-  final Future<void> Function() onPlayGame;
+
   final void Function({int? openCardNumber}) onSearch;
 
   const TopControlsBar({
@@ -19,7 +19,7 @@ class TopControlsBar extends StatelessWidget {
     required this.controller,
     required this.togglePauseResume,
     required this.toggleMute,
-    required this.onPlayGame,
+
     required this.onSearch,
   });
 
@@ -55,12 +55,7 @@ class TopControlsBar extends StatelessWidget {
               color: Colors.cyanAccent,
               onPressed: toggleMute,
             ),
-            _iconTextButton(
-              icon: Icons.rotate_left_rounded,
-              label: "Play Game",
-              color: Colors.lightGreenAccent,
-              onPressed: onPlayGame,
-            ),
+
             _iconTextButton(
               icon: Icons.pattern,
               label: "Pattern",
@@ -85,7 +80,7 @@ class TopControlsBar extends StatelessWidget {
             // ),
             _iconTextButton(
               icon: Icons.search,
-              label: "Search",
+              label: "check",
               color: Colors.deepPurpleAccent,
               onPressed: () {
                 if (!isPaused) {

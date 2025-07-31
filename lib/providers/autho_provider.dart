@@ -13,21 +13,23 @@ class AuthProvider extends ChangeNotifier {
 
   Future<String?> login(String username, String password) async {
     final result = await ApiService.login(username, password);
+
     print("login result: ${jsonEncode(result)}");
 
-    
     if (result.containsKey('token')) {
       _userToken = result['token'];
       _userEmail = username;
       final prefs = await SharedPreferences.getInstance();
+      await prefs.setString("_username", username);
+      await prefs.setString("_password", password);
+      await prefs.setString('uname', username);
       await prefs.setString('token', result['token']);
-      await prefs.setString('username', "user");
+      await prefs.setString('username', username!);
       await prefs.setString('role', result['role'] ?? '');
       await prefs.setString('userId', result['id'] ?? '');
       await prefs.setString('houseId', result['houseId'] ?? '');
       // await prefs.setInt('package', (result['package'] ?? 0).toInt());
-      await prefs.setInt('package', result['package'] ?? 0.0);
-      
+      await prefs.setDouble('package', (result['package'] ?? 0.0).toDouble());
 
       notifyListeners();
       return null; // success
@@ -94,8 +96,7 @@ class AuthProvider extends ChangeNotifier {
     final prefs = await SharedPreferences.getInstance();
     _userToken = prefs.getString('token');
     _userEmail = prefs.getString('username');
-    await prefs.setString('user',_userEmail ??"");
-
+    await prefs.setString('username', _userEmail ?? "");
 
     print("Auto login user: $_userEmail, token: $_userToken");
     print(
@@ -103,5 +104,16 @@ class AuthProvider extends ChangeNotifier {
     );
 
     notifyListeners();
+  }
+
+  Future<void> autoLogin() async {
+    final prefs = await SharedPreferences.getInstance();
+    final savedUsername = prefs.getString("_username");
+    final savedPassword = prefs.getString("_password");
+
+    if (savedUsername != null && savedPassword != null) {
+      // Try login again
+      await login(savedUsername, savedPassword);
+    }
   }
 }

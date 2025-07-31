@@ -1,10 +1,12 @@
 import 'dart:io';
 
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:offlinebingo/app.dart';
 import 'package:offlinebingo/providers/autho_provider.dart';
 import 'package:provider/provider.dart';
 import 'providers/game_provider.dart';
+
 class MyHttpOverrides extends HttpOverrides {
   @override
   HttpClient createHttpClient(SecurityContext? context) {
@@ -15,8 +17,22 @@ class MyHttpOverrides extends HttpOverrides {
       };
   }
 }
-void main() {
-  HttpOverrides.global = MyHttpOverrides(); 
+
+void main() async {
+  HttpOverrides.global = MyHttpOverrides();
+
+  WidgetsFlutterBinding.ensureInitialized();
+  final authProvider = AuthProvider();
+  await authProvider.autoLogin(); // 🔄 attempt auto-login before runApp
+
+
+
+  // Lock to portrait mode only
+  await SystemChrome.setPreferredOrientations([
+    DeviceOrientation.portraitUp,
+    DeviceOrientation
+        .portraitDown, // optional: if you want to support upside down
+  ]);
   runApp(const BingoAppWrapper());
 }
 

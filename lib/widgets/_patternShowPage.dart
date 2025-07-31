@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:offlinebingo/config/wining_pattern.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 class PatternShowPage extends StatefulWidget {
   const PatternShowPage({super.key});
@@ -68,6 +69,32 @@ class _PatternShowPageState extends State<PatternShowPage> {
     return {"name": name, "positions": positions};
   }).toList();
 
+  Future<void> _loadSelectedPattern() async {
+    final prefs = await SharedPreferences.getInstance();
+    final savedPattern = prefs.getString('selectedPattern');
+    if (savedPattern != null) {
+      final index = patterns.indexWhere(
+        (pattern) => pattern['name'] == savedPattern,
+      );
+      if (index != -1) {
+        setState(() {
+          currentPatternIndex = index;
+        });
+      }
+    }
+  }
+
+  Future<void> _saveSelectedPattern(int index) async {
+    final prefs = await SharedPreferences.getInstance();
+    await prefs.setString('selectedPattern', patterns[index]['name']);
+  }
+
+  @override
+  void initState() {
+    super.initState();
+    _loadSelectedPattern();
+  }
+
   @override
   Widget build(BuildContext context) {
     final currentPattern = patterns[currentPatternIndex];
@@ -98,7 +125,6 @@ class _PatternShowPageState extends State<PatternShowPage> {
                 child: Row(
                   children: [
                     const Icon(Icons.grid_on, color: Colors.white70),
-                    // const SizedBox(width: 12),
                     Expanded(
                       child: DropdownButtonHideUnderline(
                         child: DropdownButton<int>(
@@ -121,6 +147,7 @@ class _PatternShowPageState extends State<PatternShowPage> {
                               setState(() {
                                 currentPatternIndex = val;
                               });
+                              _saveSelectedPattern(val);
                             }
                           },
                         ),
@@ -130,10 +157,7 @@ class _PatternShowPageState extends State<PatternShowPage> {
                 ),
               ),
             ),
-
             const SizedBox(height: 24),
-
-            // B I N G O Text Row
             SizedBox(
               width: 320,
               child: Row(
@@ -157,10 +181,7 @@ class _PatternShowPageState extends State<PatternShowPage> {
                 }).toList(),
               ),
             ),
-
             const SizedBox(height: 8),
-
-            // Bingo Grid
             Center(
               child: SizedBox(
                 width: 320,
@@ -176,8 +197,6 @@ class _PatternShowPageState extends State<PatternShowPage> {
                   itemBuilder: (context, index) {
                     int row = index ~/ 5;
                     int col = index % 5;
-
-                    // Reverse numbering: 25 down to 1
                     int number = 25 - (row * 5 + col);
 
                     bool isActive = currentPattern["positions"].any(
@@ -212,6 +231,30 @@ class _PatternShowPageState extends State<PatternShowPage> {
                       ),
                     );
                   },
+                ),
+              ),
+            ),
+            const SizedBox(height: 20),
+            Container(
+              width: 320,
+              child: OutlinedButton.icon(
+                onPressed: () async {
+                  await _saveSelectedPattern(currentPatternIndex);
+                  ScaffoldMessenger.of(context).showSnackBar(
+                    const SnackBar(content: Text("Pattern saved successfully")),
+                  );
+                },
+                icon: const Icon(Icons.save_alt, color: Colors.blueAccent),
+                label: const Text(
+                  'Save Pattern',
+                  style: TextStyle(fontSize: 16, color: Colors.blueAccent),
+                ),
+                style: OutlinedButton.styleFrom(
+                  side: const BorderSide(color: Colors.blueAccent),
+                  padding: const EdgeInsets.symmetric(vertical: 14),
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(10),
+                  ),
                 ),
               ),
             ),

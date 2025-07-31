@@ -164,26 +164,24 @@ class _BingoHomePageState extends State<BingoHomePage> {
       backgroundColor: const Color(0xFF1E1E2E),
       appBar: AppBar(
         foregroundColor: Colors.white,
-        title: const Text("ቢንጎ ጨዋታ", style: TextStyle(color: Colors.white)),
         backgroundColor: const Color(0xFF1E1E2E),
-        elevation: 2,
+        title: const Text("ቢንጎ ጨዋታ", style: TextStyle(color: Colors.white)),
         actions: [
           IconButton(
             icon: Icon(
-              _isPortable
-                  ? Icons.screen_rotation
-                  : Icons.stay_current_landscape,
-              color: Colors.amber,
+              _isPortable ? Icons.screen_rotation : Icons.screen_lock_rotation,
+              color: Colors.white,
             ),
-            tooltip: _isPortable ? "Switch to Landscape" : "Switch to Portrait",
             onPressed: () {
               setState(() {
                 _isPortable = !_isPortable;
               });
             },
+            tooltip: 'Toggle Portable Mode',
           ),
         ],
       ),
+
       body: _isPortable == false
           ? Stack(
               children: [
@@ -204,11 +202,6 @@ class _BingoHomePageState extends State<BingoHomePage> {
                           });
                           _audioPlayer.setVolume(isMuted ? 0.0 : 1.0);
                         },
-                        onPlayGame: () async {
-                          setState(() {
-                            _isPortable = true;
-                          });
-                        },
 
                         onSearch: _openSelectedNumbersPage,
                       ),
@@ -221,7 +214,7 @@ class _BingoHomePageState extends State<BingoHomePage> {
                           children: [
                             // BINGO GRID LEFT SIDE
                             Expanded(
-                              flex: 3,
+                              flex: 4,
                               child: Container(
                                 child: Column(
                                   children: [
@@ -250,6 +243,7 @@ class _BingoHomePageState extends State<BingoHomePage> {
                                 children: [
                                   // CALLED NUMBER BOX
                                   Container(
+                                    width: 150,
                                     padding: const EdgeInsets.all(16),
                                     margin: const EdgeInsets.only(bottom: 12),
                                     decoration: BoxDecoration(
@@ -290,7 +284,7 @@ class _BingoHomePageState extends State<BingoHomePage> {
                                                 ? "${getBingoPrefix(generatedNumbers.last).toUpperCase()} ${generatedNumbers.last}"
                                                 : "--",
                                             style: const TextStyle(
-                                              color: Colors.amberAccent,
+                                              color: Colors.green,
                                               fontSize: 36,
                                               fontWeight: FontWeight.bold,
                                             ),
@@ -301,13 +295,12 @@ class _BingoHomePageState extends State<BingoHomePage> {
                                   ),
 
                                   Container(
+                                    width: 150,
                                     decoration: BoxDecoration(
                                       color: Colors.blueGrey[800],
                                       borderRadius: BorderRadius.circular(16),
                                       border: Border.all(
-                                        color: Colors.amberAccent.withOpacity(
-                                          0.6,
-                                        ),
+                                        color: Colors.green.withOpacity(0.6),
                                         width: 1.5,
                                       ),
                                       boxShadow: [
@@ -357,52 +350,7 @@ class _BingoHomePageState extends State<BingoHomePage> {
                           });
                           _audioPlayer.setVolume(isMuted ? 0.0 : 1.0);
                         },
-                        onPlayGame: () async {
-                          setState(() => _isLoading = true);
-                          final gameProvider = Provider.of<GameProvider>(
-                            context,
-                            listen: false,
-                          );
-                          bool result = false;
-                          try {
-                            result = await gameProvider.createGame(
-                              stakeAmount: widget.amount,
-                              numberOfPlayers: widget.selectedNumbers.length,
-                              cutAmountPercent: widget.cutAmountPercent,
-                              cartela: widget.selectedNumbers.length,
-                            );
-                          } catch (e) {
-                            print("Error creating game: $e");
-                          }
-                          setState(() => _isLoading = false);
 
-                          showDialog(
-                            barrierColor: const Color(0xFF1E1E2E),
-                            context: context,
-                            builder: (context) => AlertDialog(
-                              backgroundColor: Colors.grey[900],
-                              title: Text(
-                                result ? "✅ Success" : "❌ Failed",
-                                style: const TextStyle(color: Colors.white),
-                              ),
-                              content: Text(
-                                result
-                                    ? "Game created successfully!"
-                                    : "Failed to create game.",
-                                style: const TextStyle(color: Colors.white70),
-                              ),
-                              actions: [
-                                TextButton(
-                                  onPressed: () => Navigator.pop(context),
-                                  child: const Text(
-                                    "OK",
-                                    style: TextStyle(color: Colors.amber),
-                                  ),
-                                ),
-                              ],
-                            ),
-                          );
-                        },
                         onSearch: _openSelectedNumbersPage,
                       ),
 

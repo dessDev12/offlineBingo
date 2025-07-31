@@ -19,8 +19,7 @@ class _LoginScreenState extends State<LoginScreen> {
   void login() async {
     setState(() => loading = true);
     final auth = Provider.of<AuthProvider>(context, listen: false);
-    final message =
-        await auth.login(username.text, passwordController.text);
+    final message = await auth.login(username.text, passwordController.text);
     setState(() {
       loading = false;
       error = message;
@@ -44,7 +43,7 @@ class _LoginScreenState extends State<LoginScreen> {
                   color: Colors.black45,
                   blurRadius: 10,
                   offset: Offset(0, 6),
-                )
+                ),
               ],
             ),
             child: Column(
@@ -60,10 +59,7 @@ class _LoginScreenState extends State<LoginScreen> {
                 ),
                 const SizedBox(height: 20),
                 if (error != null)
-                  Text(
-                    error!,
-                    style: TextStyle(color: errorColor),
-                  ),
+                  Text(error!, style: TextStyle(color: errorColor)),
                 const SizedBox(height: 10),
                 TextField(
                   controller: username,
@@ -106,19 +102,14 @@ class _LoginScreenState extends State<LoginScreen> {
                     onPressed: loading ? null : login,
                     style: ElevatedButton.styleFrom(
                       padding: const EdgeInsets.symmetric(vertical: 16),
-                      backgroundColor: Colors.green,
+                      backgroundColor: Colors.white,
                       shape: RoundedRectangleBorder(
                         borderRadius: BorderRadius.circular(8),
                       ),
                     ),
                     child: loading
-                        ? const CircularProgressIndicator(
-                            color: Colors.white,
-                          )
-                        : const Text(
-                            "Login",
-                            style: TextStyle(fontSize: 16),
-                          ),
+                        ? const CircularProgressIndicator(color: Colors.white)
+                        : const Text("Login", style: TextStyle(fontSize: 16)),
                   ),
                 ),
               ],

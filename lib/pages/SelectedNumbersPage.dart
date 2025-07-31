@@ -3,6 +3,7 @@ import 'package:just_audio/just_audio.dart';
 import 'package:offlinebingo/config/wining_pattern.dart';
 import 'package:offlinebingo/widgets/AnimatedWinnerDialog.dart';
 import 'package:offlinebingo/widgets/pattern_grid.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 class SelectedNumbersPage extends StatefulWidget {
   final List<int> selectedNumbers;
@@ -25,53 +26,13 @@ class _SelectedNumbersPageState extends State<SelectedNumbersPage> {
   final AudioPlayer _audioPlayer = AudioPlayer();
 
   Map<String, dynamic>? _foundCard;
-  //bool? _isWinner;
   String? _winningPatternName;
   int? _lastSearchedId;
 
-  final Map<String, List<List<String>>> bingoPatternMap = {
-    "Rows": BingoPatterns.row,
-    "Columns": BingoPatterns.column,
-    "Diagonals": BingoPatterns.diagonal,
-    "Four Corners": BingoPatterns.fourCorners,
-    "One Line": BingoPatterns.oneLine,
-    "Inner Corners": BingoPatterns.innerCorners,
-    "Inner or Four Corners": BingoPatterns.innerOrFourCorners,
-    "L Pattern": BingoPatterns.lPattern,
-    "Reverse L": BingoPatterns.reverseL,
-    "T Pattern": BingoPatterns.tPattern,
-    "Reverse T": BingoPatterns.reverseT,
-    "Plus": BingoPatterns.plus,
-    "Square": BingoPatterns.square,
-    "X Pattern": BingoPatterns.xPattern,
-    "U Pattern": BingoPatterns.uPattern,
-    "Cross": BingoPatterns.cross,
-    "Diamond": BingoPatterns.diamond,
-    "Postage Stamp": BingoPatterns.postageStamp,
-    "Big Diamond": BingoPatterns.bigDiamond,
-    "Letter H": BingoPatterns.letterH,
-    "Letter C": BingoPatterns.letterC,
-    "Letter E": BingoPatterns.letterE,
-    "Smiley Face": BingoPatterns.smileyFace,
-    "Triangle": BingoPatterns.triangle,
-    "Zigzag": BingoPatterns.zigzag,
-    "Crescent": BingoPatterns.crescent,
-    "Lightning Bolt": BingoPatterns.lightningBolt,
-    "Any Two Line": BingoPatterns.anyTwoLine,
-  };
-
-  String? getWinningPatternName(Map<String, dynamic> card) {
-    for (final entry in bingoPatternMap.entries) {
-      final patternName = entry.key;
-      final patternLines = entry.value;
-
-      for (final line in patternLines) {
-        if (isPatternCompleted(line, card)) {
-          return patternName;
-        }
-      }
-    }
-    return null;
+  // Get the saved pattern name from SharedPreferences
+  Future<String?> _getSavedPatternName() async {
+    final prefs = await SharedPreferences.getInstance();
+    return prefs.getString('selectedPattern'); // FIXED KEY!
   }
 
   bool isPatternCompleted(List<String> pattern, Map<String, dynamic> card) {
@@ -82,27 +43,6 @@ class _SelectedNumbersPageState extends State<SelectedNumbersPage> {
       }
     }
     return true;
-  }
-
-  bool checkAnyTwoLineWin(Map<String, dynamic> card) {
-    for (final pattern in BingoPatterns.anyTwoLine) {
-      if (isPatternCompleted(pattern, card)) {
-        return true;
-      }
-    }
-    return false;
-  }
-
-  List<List<int>> convertCardToGrid(Map<String, dynamic> card) {
-    return List.generate(5, (index) {
-      return [
-        card['b${index + 1}'],
-        card['i${index + 1}'],
-        card['n${index + 1}'],
-        card['g${index + 1}'],
-        card['o${index + 1}'],
-      ];
-    });
   }
 
   Future<void> searchCard(String input) async {
@@ -137,37 +77,156 @@ class _SelectedNumbersPageState extends State<SelectedNumbersPage> {
       return;
     }
 
-    final winName = getWinningPatternName(card);
+    final savedPatternName = await _getSavedPatternName();
+
+    if (savedPatternName == null) {
+      setState(() {
+        _foundCard = card;
+        _winningPatternName = null;
+      });
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text("⚠️ No saved pattern found.")),
+      );
+      return;
+    }
+
+    // Get the pattern lines for the saved pattern
+    final patternLines = _getPatternLinesByName(savedPatternName);
+    String? _savedPatternName; // ✅ <-- Add this
+    if (patternLines == null) {
+      setState(() {
+        _foundCard = card;
+        _winningPatternName = null;
+      });
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text("⚠️ Saved pattern '$savedPatternName' not recognized."),
+        ),
+      );
+      return;
+    }
+
+    bool isWinner = false;
+    for (final line in patternLines) {
+      if (isPatternCompleted(line, card)) {
+        isWinner = true;
+        break;
+      }
+    }
 
     setState(() {
       _foundCard = card;
-      _winningPatternName = winName;
+      _winningPatternName = isWinner ? savedPatternName : null;
     });
 
     try {
       await _audioPlayer.stop();
       await _audioPlayer.setAsset(
-        "assets/sounds/${winName != null ? 'winner.mp3' : 'not-win.mp3'}",
+        "assets/sounds/${isWinner ? 'winner.mp3' : 'not-win.mp3'}",
       );
       _audioPlayer.play();
     } catch (e) {
       debugPrint("Audio error: $e");
     }
-
-    //if (winName != null && mounted) {
-    //showDialog(
-    // context: context,
-    // barrierDismissible: false,
-    // builder: (_) => const AnimatedWinnerDialog(),
-    // );
-    //}
   }
+
+  // Helper: get pattern lines by pattern name, from your BingoPatterns config
+  List<List<String>>? _getPatternLinesByName(String name) {
+    switch (name) {
+      case "Rows":
+        return BingoPatterns.row;
+      case "Columns":
+        return BingoPatterns.column;
+      case "Diagonals":
+        return BingoPatterns.diagonal;
+      case "Four Corners":
+        return BingoPatterns.fourCorners;
+      case "One Line":
+        return BingoPatterns.oneLine;
+      case "Inner Corners":
+        return BingoPatterns.innerCorners;
+      case "Inner or Four Corners":
+        return BingoPatterns.innerOrFourCorners;
+      case "L Pattern":
+        return BingoPatterns.lPattern;
+      case "Reverse L":
+        return BingoPatterns.reverseL;
+      case "T Pattern":
+        return BingoPatterns.tPattern;
+      case "Reverse T":
+        return BingoPatterns.reverseT;
+      case "Plus":
+        return BingoPatterns.plus;
+      case "Square":
+        return BingoPatterns.square;
+      case "X Pattern":
+        return BingoPatterns.xPattern;
+      case "U Pattern":
+        return BingoPatterns.uPattern;
+      case "Cross":
+        return BingoPatterns.cross;
+      case "Diamond":
+        return BingoPatterns.diamond;
+      case "Postage Stamp":
+        return BingoPatterns.postageStamp;
+      case "Big Diamond":
+        return BingoPatterns.bigDiamond;
+      case "Letter H":
+        return BingoPatterns.letterH;
+      case "Letter C":
+        return BingoPatterns.letterC;
+      case "Letter E":
+        return BingoPatterns.letterE;
+      case "Smiley Face":
+        return BingoPatterns.smileyFace;
+      case "Triangle":
+        return BingoPatterns.triangle;
+      case "Zigzag":
+        return BingoPatterns.zigzag;
+      case "Crescent":
+        return BingoPatterns.crescent;
+      case "Lightning Bolt":
+        return BingoPatterns.lightningBolt;
+      case "Any Two Line":
+        return BingoPatterns.anyTwoLine;
+      default:
+        return null;
+    }
+  }
+
+  List<List<int>> convertCardToGrid(Map<String, dynamic> card) {
+    return List.generate(5, (index) {
+      return [
+        card['b${index + 1}'],
+        card['i${index + 1}'],
+        card['n${index + 1}'],
+        card['g${index + 1}'],
+        card['o${index + 1}'],
+      ];
+    });
+  }
+
+  String? _savedPatternName; // ✅ <-- Add this
 
   @override
   void dispose() {
     _controller.dispose();
     _audioPlayer.dispose();
     super.dispose();
+  }
+
+  @override
+  void initState() {
+    super.initState();
+    _getSavedPatternName();
+    _loadSavedPattern();
+  }
+
+  void _loadSavedPattern() async {
+    final name = await _getSavedPatternName();
+    setState(() {
+      _savedPatternName = name;
+    });
   }
 
   @override
@@ -188,6 +247,44 @@ class _SelectedNumbersPageState extends State<SelectedNumbersPage> {
         padding: const EdgeInsets.all(16),
         child: Column(
           children: [
+            Card(
+              color: Colors.grey[900],
+              shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(12),
+              ),
+              elevation: 4,
+              margin: const EdgeInsets.symmetric(vertical: 16),
+              child: Padding(
+                padding: const EdgeInsets.all(16.0),
+                child: Row(
+                  mainAxisAlignment: MainAxisAlignment.start,
+                  children: [
+                    Icon(
+                      _savedPatternName != null
+                          ? Icons.check_circle
+                          : Icons.warning_amber_rounded,
+                      color: _savedPatternName != null
+                          ? Colors.greenAccent
+                          : Colors.redAccent,
+                    ),
+                    const SizedBox(width: 12),
+                    Expanded(
+                      child: Text(
+                        _savedPatternName != null
+                            ? "📌 Selected Pattern: ${_savedPatternName!}"
+                            : "❗ No Pattern Saved",
+                        style: const TextStyle(
+                          color: Colors.amberAccent,
+                          fontSize: 16,
+                          fontWeight: FontWeight.w500,
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ),
+
             TextField(
               controller: _controller,
               onChanged: searchCard,
