@@ -25,7 +25,13 @@ class TopControlsBar extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final double screenWidth = MediaQuery.of(context).size.width;
+    final int buttonCount = 4;
+    final double buttonWidth =
+        screenWidth / buttonCount - 20; // -20 for padding/gap
+
     return Container(
+      width: screenWidth,
       margin: const EdgeInsets.all(8),
       padding: const EdgeInsets.symmetric(vertical: 10, horizontal: 12),
       decoration: BoxDecoration(
@@ -39,61 +45,49 @@ class TopControlsBar extends StatelessWidget {
           ),
         ],
       ),
-      child: SingleChildScrollView(
-        scrollDirection: Axis.horizontal,
-        child: Row(
-          children: [
-            _iconTextButton(
-              icon: isPaused ? Icons.play_circle : Icons.pause_circle,
-              label: isPaused ? "Resume" : "Pause",
-              color: Colors.amber,
-              onPressed: togglePauseResume,
-            ),
-            _iconTextButton(
-              icon: isMuted ? Icons.volume_off : Icons.volume_up,
-              label: isMuted ? "Muted" : "Sound",
-              color: Colors.cyanAccent,
-              onPressed: toggleMute,
-            ),
-
-            _iconTextButton(
-              icon: Icons.pattern,
-              label: "Pattern",
-              color: Colors.deepOrangeAccent,
-              onPressed: () {
-                Navigator.push(
-                  context,
-                  MaterialPageRoute(builder: (_) => const PatternShowPage()),
-                );
-              },
-            ),
-            // _iconTextButton(
-            //   icon: Icons.search,
-            //   label: "Search",
-            //   color: Colors.deepPurpleAccent,
-            //   onPressed: () {
-            //     final input = controller.text.trim();
-            //     final number = int.tryParse(input);
-            //     controller.clear();
-            //     onSearch(openCardNumber: number);
-            //   },
-            // ),
-            _iconTextButton(
-              icon: Icons.search,
-              label: "check",
-              color: Colors.deepPurpleAccent,
-              onPressed: () {
-                if (!isPaused) {
-                  togglePauseResume(); // Pause the game if playing
-                }
-                final input = controller.text.trim();
-                final number = int.tryParse(input);
-                controller.clear();
-                onSearch(openCardNumber: number);
-              },
-            ),
-          ],
-        ),
+      child: Row(
+        mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+        children: [
+          _iconTextButton(
+            icon: isPaused ? Icons.play_circle : Icons.pause_circle,
+            label: isPaused ? "Resume" : "Pause",
+            color: Colors.amber,
+            onPressed: togglePauseResume,
+            width: buttonWidth,
+          ),
+          _iconTextButton(
+            icon: isMuted ? Icons.volume_off : Icons.volume_up,
+            label: isMuted ? "Muted" : "Sound",
+            color: Colors.cyanAccent,
+            onPressed: toggleMute,
+            width: buttonWidth,
+          ),
+          _iconTextButton(
+            icon: Icons.pattern,
+            label: "Pattern",
+            color: Colors.deepOrangeAccent,
+            onPressed: () {
+              Navigator.push(
+                context,
+                MaterialPageRoute(builder: (_) => const PatternShowPage()),
+              );
+            },
+            width: buttonWidth,
+          ),
+          _iconTextButton(
+            icon: Icons.search,
+            label: "Check",
+            color: Colors.deepPurpleAccent,
+            onPressed: () {
+              if (!isPaused) togglePauseResume();
+              final input = controller.text.trim();
+              final number = int.tryParse(input);
+              controller.clear();
+              onSearch(openCardNumber: number);
+            },
+            width: buttonWidth,
+          ),
+        ],
       ),
     );
   }
@@ -103,9 +97,10 @@ class TopControlsBar extends StatelessWidget {
     required String label,
     required Color color,
     required VoidCallback? onPressed,
+    required double width,
   }) {
-    return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: 10),
+    return SizedBox(
+      width: width,
       child: Column(
         children: [
           InkWell(

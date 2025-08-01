@@ -235,25 +235,59 @@ class _PatternShowPageState extends State<PatternShowPage> {
               ),
             ),
             const SizedBox(height: 20),
-            Container(
-              width: 320,
-              child: OutlinedButton.icon(
-                onPressed: () async {
+            Card(
+              color: Colors.blueGrey.shade700,
+              shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(16),
+              ),
+              elevation: 1,
+              shadowColor: Colors.tealAccent.withOpacity(0.4),
+              child: InkWell(
+                borderRadius: BorderRadius.circular(16),
+                onTap: () async {
                   await _saveSelectedPattern(currentPatternIndex);
                   ScaffoldMessenger.of(context).showSnackBar(
-                    const SnackBar(content: Text("Pattern saved successfully")),
+                    const SnackBar(
+                      content: Text("Pattern selected successfully"),
+                      backgroundColor: Colors.teal,
+                    ),
                   );
                 },
-                icon: const Icon(Icons.save_alt, color: Colors.blueAccent),
-                label: const Text(
-                  'Save Pattern',
-                  style: TextStyle(fontSize: 16, color: Colors.blueAccent),
-                ),
-                style: OutlinedButton.styleFrom(
-                  side: const BorderSide(color: Colors.blueAccent),
-                  padding: const EdgeInsets.symmetric(vertical: 14),
-                  shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(10),
+                child: Container(
+                  width: double.infinity,
+                  padding: const EdgeInsets.symmetric(
+                    vertical: 18,
+                    horizontal: 16,
+                  ),
+                  decoration: BoxDecoration(
+                    borderRadius: BorderRadius.circular(16),
+                    gradient: const LinearGradient(
+                      colors: [Colors.teal, Colors.tealAccent],
+                      begin: Alignment.topLeft,
+                      end: Alignment.bottomRight,
+                    ),
+                  ),
+                  child: Row(
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    children: const [
+                      Icon(Icons.save_alt, color: Colors.white),
+                      SizedBox(width: 12),
+                      Text(
+                        'Save Pattern',
+                        style: TextStyle(
+                          fontSize: 18,
+                          fontWeight: FontWeight.bold,
+                          color: Colors.white,
+                          shadows: [
+                            Shadow(
+                              blurRadius: 4,
+                              color: Colors.black38,
+                              offset: Offset(1, 2),
+                            ),
+                          ],
+                        ),
+                      ),
+                    ],
                   ),
                 ),
               ),

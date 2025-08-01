@@ -26,7 +26,7 @@ class WinnerBox extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.center,
         mainAxisAlignment: MainAxisAlignment.center,
         children: [
-          const Column(
+          Column(
             mainAxisAlignment: MainAxisAlignment.center,
             children: [
               Icon(Icons.emoji_events, color: Colors.amber, size: 28),
@@ -39,16 +39,16 @@ class WinnerBox extends StatelessWidget {
                   fontWeight: FontWeight.bold,
                 ),
               ),
+              const SizedBox(height: 8),
+              Text(
+                "$winAmount ETB",
+                style: const TextStyle(
+                  fontSize: 20,
+                  fontWeight: FontWeight.w700,
+                  color: Colors.amberAccent,
+                ),
+              ),
             ],
-          ),
-          const SizedBox(height: 8),
-          Text(
-            "Amount: $winAmount ETB",
-            style: const TextStyle(
-              fontSize: 20,
-              fontWeight: FontWeight.w700,
-              color: Colors.amberAccent,
-            ),
           ),
         ],
       ),

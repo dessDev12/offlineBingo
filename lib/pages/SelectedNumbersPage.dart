@@ -271,8 +271,8 @@ class _SelectedNumbersPageState extends State<SelectedNumbersPage> {
                     Expanded(
                       child: Text(
                         _savedPatternName != null
-                            ? "📌 Selected Pattern: ${_savedPatternName!}"
-                            : "❗ No Pattern Saved",
+                            ? "  Pattern Name: ${_savedPatternName!}"
+                            : "❗ No Pattern Selected",
                         style: const TextStyle(
                           color: Colors.amberAccent,
                           fontSize: 16,

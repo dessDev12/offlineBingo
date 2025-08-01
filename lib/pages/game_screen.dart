@@ -209,13 +209,14 @@ class _BingoHomePageState extends State<BingoHomePage> {
                       const SizedBox(height: 5),
                       Expanded(
                         child: Row(
-                          crossAxisAlignment: CrossAxisAlignment.stretch,
+                          crossAxisAlignment: CrossAxisAlignment.center,
 
                           children: [
                             // BINGO GRID LEFT SIDE
                             Expanded(
-                              flex: 4,
+                              flex: 3,
                               child: Container(
+                                
                                 child: Column(
                                   children: [
                                     Expanded(
@@ -300,7 +301,7 @@ class _BingoHomePageState extends State<BingoHomePage> {
                                       color: Colors.blueGrey[800],
                                       borderRadius: BorderRadius.circular(16),
                                       border: Border.all(
-                                        color: Colors.green.withOpacity(0.6),
+                                        color: Colors.pink.withOpacity(0.6),
                                         width: 1.5,
                                       ),
                                       boxShadow: [
@@ -366,16 +367,16 @@ class _BingoHomePageState extends State<BingoHomePage> {
                               flex: 3,
                               child: Container(
                                 decoration: BoxDecoration(
-                                  color: Colors.green[900],
+                                  color: Colors.blueGrey[800],
                                   borderRadius: BorderRadius.circular(16),
                                   border: Border.all(
-                                    color: Colors.greenAccent.withOpacity(0.6),
+                                    color: Colors.amberAccent.withOpacity(0.6),
                                     width: 1.5,
                                   ),
                                   boxShadow: [
                                     BoxShadow(
-                                      color: Colors.black.withOpacity(0.2),
-                                      blurRadius: 5,
+                                      color: Colors.black.withOpacity(0.3),
+                                      blurRadius: 6,
                                       offset: const Offset(0, 3),
                                     ),
                                   ],

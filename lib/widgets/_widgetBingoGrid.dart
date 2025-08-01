@@ -30,10 +30,11 @@ class BingoGrid extends StatelessWidget {
                     // BINGO label on left
                     return Container(
                       width: 24,
-                      height: 24,
+                      height: 30,
                       alignment: Alignment.center,
+                      margin: const EdgeInsets.all(2),
                       decoration: BoxDecoration(
-                        color: Colors.blueGrey[700],
+                        color: const Color.fromARGB(255, 33, 47, 87),
                         borderRadius: BorderRadius.circular(3),
                       ),
                       child: Text(
@@ -54,7 +55,7 @@ class BingoGrid extends StatelessWidget {
                     width: 24,
                     height: 24,
                     alignment: Alignment.center,
-                    margin: const EdgeInsets.all(1),
+                    margin: const EdgeInsets.all(3),
                     decoration: BoxDecoration(
                       color: isSelected ? Colors.green : Colors.grey[850],
                       borderRadius: BorderRadius.circular(3),
@@ -62,10 +63,7 @@ class BingoGrid extends StatelessWidget {
                     ),
                     child: Text(
                       number.toString(),
-                      style: const TextStyle(
-                        fontSize: 10,
-                        color: Colors.white,
-                      ),
+                      style: const TextStyle(fontSize: 10, color: Colors.white),
                     ),
                   );
                 }),
@@ -81,19 +79,12 @@ class BingoGrid extends StatelessWidget {
           bingoContent = isPortrait
               ? Column(
                   crossAxisAlignment: CrossAxisAlignment.center,
-                  children: [
-                    header,
-                    const SizedBox(height: 4),
-                    grid,
-                  ],
+                  children: [header, const SizedBox(height: 4), grid],
                 )
               : Row(
                   crossAxisAlignment: CrossAxisAlignment.center,
                   children: [
-                    RotatedBox(
-                      quarterTurns: 3,
-                      child: header,
-                    ),
+                    RotatedBox(quarterTurns: 3, child: header),
                     const SizedBox(width: 8),
                     grid,
                   ],
@@ -104,6 +95,7 @@ class BingoGrid extends StatelessWidget {
           scrollDirection: Axis.horizontal,
           child: Container(
             padding: const EdgeInsets.all(8),
+            margin: const EdgeInsets.all(3),
             child: bingoContent,
           ),
         );
@@ -114,12 +106,12 @@ class BingoGrid extends StatelessWidget {
   /// Column-based BINGO header
   Widget _buildBingoHeader() {
     return Row(
-      mainAxisAlignment: MainAxisAlignment.center,
+      mainAxisAlignment: MainAxisAlignment.end,
       children: List.generate(5, (col) {
         return Container(
           width: 30,
           height: 30,
-          margin: const EdgeInsets.all(2),
+          margin: const EdgeInsets.all(3),
           alignment: Alignment.center,
           decoration: BoxDecoration(
             color: Colors.blueGrey[700],
@@ -151,19 +143,17 @@ class BingoGrid extends StatelessWidget {
             return Container(
               width: 30,
               height: 30,
-              margin: const EdgeInsets.all(1),
+              margin: const EdgeInsets.all(3),
               alignment: Alignment.center,
+
               decoration: BoxDecoration(
                 color: isSelected ? Colors.green : Colors.grey[850],
                 borderRadius: BorderRadius.circular(4),
-                border: Border.all(color: Colors.white24),
+                border: Border.all(color: const Color.fromARGB(60, 70, 51, 51)),
               ),
               child: Text(
                 number.toString(),
-                style: const TextStyle(
-                  fontSize: 12,
-                  color: Colors.white,
-                ),
+                style: const TextStyle(fontSize: 12, color: Colors.white),
               ),
             );
           }),

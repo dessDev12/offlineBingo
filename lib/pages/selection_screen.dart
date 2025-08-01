@@ -101,6 +101,7 @@ class _NumberSelectionScreenState extends State<NumberSelectionScreen> {
     });
 
     if (result) {
+      _loadBalance();
       SharedPreferences prefs = await SharedPreferences.getInstance();
 
       double currentBalance = prefs.getDouble('package') ?? 0.0;
@@ -165,6 +166,7 @@ class _NumberSelectionScreenState extends State<NumberSelectionScreen> {
   //     username = usernameNEW;
   //   });
   // }
+
   void _loadBalance() async {
     SharedPreferences prefs = await SharedPreferences.getInstance();
     double package = prefs.getDouble('package') ?? 0.0;
@@ -232,30 +234,77 @@ class _NumberSelectionScreenState extends State<NumberSelectionScreen> {
                   ],
                 ),
                 SizedBox(height: 8),
+
                 // User Info
-                Row(
-                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                  children: [
-                    Text(
-                      'User: $username',
-                      style: TextStyle(color: Colors.white70, fontSize: 14),
-                    ),
-                    Row(
-                      children: [
-                        Text(
-                          'Balance: ${balance.toStringAsFixed(2)}',
-                          style: TextStyle(color: Colors.white70, fontSize: 14),
+              ],
+            ),
+          ),
+        ),
+      ),
+      body: Column(
+        children: [
+          buildTopControls(),
+          Card(
+            color: const Color(0xFF2C2C3A),
+            shape: RoundedRectangleBorder(
+              borderRadius: BorderRadius.circular(12),
+              side: BorderSide(color: Colors.amber.withOpacity(0.5), width: 1),
+            ),
+            margin: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+            child: Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+              child: Row(
+                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                children: [
+                  Row(
+                    children: [
+                      const Icon(Icons.person, color: Colors.white70, size: 20),
+                      const SizedBox(width: 6),
+                      Text(
+                        'User: $username',
+                        style: const TextStyle(
+                          color: Colors.white70,
+                          fontSize: 14,
                         ),
-                        const SizedBox(width: 4),
-                        IconButton(
+                      ),
+                    ],
+                  ),
+                  Row(
+                    children: [
+                      const Icon(
+                        Icons.account_balance_wallet,
+                        color: Colors.white70,
+                        size: 20,
+                      ),
+                      const SizedBox(width: 6),
+                      Text(
+                        'Balance: ${balance.toStringAsFixed(2)}',
+                        style: const TextStyle(
+                          color: Colors.white70,
+                          fontSize: 14,
+                        ),
+                      ),
+                      const SizedBox(width: 8),
+                      Container(
+                        decoration: BoxDecoration(
+                          color: Colors.amber.withOpacity(0.1),
+                          borderRadius: BorderRadius.circular(8),
+                        ),
+                        child: IconButton(
+                          icon: const Icon(
+                            Icons.refresh,
+                            color: Colors.amber,
+                            size: 20,
+                          ),
+                          tooltip: 'Refresh Balance',
                           onPressed: () async {
-                            if (balance < 20.0) {
+                            if (balance > 20.0) {
                               final authProvider = Provider.of<AuthProvider>(
                                 context,
                                 listen: false,
                               );
                               await authProvider.autoLogin();
-                              _loadBalance(); // Refresh local balance display
+                              _loadBalance();
                             } else {
                               ScaffoldMessenger.of(context).showSnackBar(
                                 const SnackBar(
@@ -265,25 +314,15 @@ class _NumberSelectionScreenState extends State<NumberSelectionScreen> {
                               );
                             }
                           },
-                          icon: const Icon(
-                            Icons.refresh,
-                            color: Colors.amber,
-                            size: 20,
-                          ),
-                          tooltip: 'Refresh balance',
                         ),
-                      ],
-                    ),
-                  ],
-                ),
-              ],
+                      ),
+                    ],
+                  ),
+                ],
+              ),
             ),
           ),
-        ),
-      ),
-      body: Column(
-        children: [
-          buildTopControls(),
+
           Expanded(
             child: GridView.count(
               padding: EdgeInsets.all(16),
