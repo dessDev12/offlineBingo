@@ -235,6 +235,7 @@ class _PatternShowPageState extends State<PatternShowPage> {
               ),
             ),
             const SizedBox(height: 20),
+            
             Card(
               color: Colors.blueGrey.shade700,
               shape: RoundedRectangleBorder(
